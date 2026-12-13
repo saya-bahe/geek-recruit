@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!-- 手机端适配：不加这一行手机上会缩得很小 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geek 极客组 · 招新</title>
+<style>
+  /* ===== 全局基础样式 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; } /* 点导航平滑滚动到对应板块 */
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #333;
+    background: #fff;
+    line-height: 1.8;
+  }
+
+  /* ===== 顶部固定导航栏 ===== */
+  .navbar {
+    position: fixed;      /* 固定在最顶部 */
+    top: 0; left: 0;
+    width: 100%;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 100;         /* 保证盖在图片上面 */
+  }
+  .navbar .logo { font-weight: bold; font-size: 20px; color: #1b4f9c; }
+  .navbar ul { display: flex; list-style: none; gap: 20px; }
+  .navbar a { color: #333; text-decoration: none; font-size: 15px; }
+  .navbar a:hover { color: #1b4f9c; }
+
+  /* ===== 首页大图区域 ===== */
+  .hero {
+    height: 100vh;
+    /* 首页背景大图，改名字就在这一行 */
+    background-image: url("images/background_Homepage.png");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    padding-top: 60px;
+  }
+  .hero h1 { font-size: 64px; letter-spacing: 6px; }
+  .hero p { font-size: 18px; margin-top: 12px; }
+
+  /* ===== 通用板块容器 ===== */
+  .section { padding: 80px 24px; max-width: 1100px; margin: 0 auto; }
+  .section h2 {
+    font-size: 30px; text-align: center; margin-bottom: 48px; color: #1b4f9c;
+  }
+
+  /* ===== 方向介绍卡片：图文左右交替 ===== */
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 60px;
+  }
+  /* 第偶数个卡片反过来：图在右、字在左 */
+  .card:nth-child(even) { flex-direction: row-reverse; }
+  .card .pic { flex: 1; }
+  .card .pic img { width: 100%; border-radius: 16px; display: block; }
+  .card .txt { flex: 1; }
+  .card .txt h3 { font-size: 24px; margin-bottom: 8px; color: #1b4f9c; }
+  .card .txt .slogan {
+    font-style: italic; color: #888; margin-bottom: 12px; font-size: 15px;
+  }
+  .card .txt p { font-size: 15px; color: #555; }
+
+  /* ===== About Us 三个小卡片 ===== */
+  .about-box { display: flex; gap: 24px; }
+  .about-item {
+    flex: 1;
+    background: #f6f9ff;
+    border-radius: 16px;
+    padding: 28px 24px;
+  }
+  .about-item h4 { color: #1b4f9c; margin-bottom: 10px; font-size: 18px; }
+  .about-item p { font-size: 14px; color: #555; }
+
+  /* ===== Contact Us 联系我们 ===== */
+  .contact { background: #fafafa; }
+  .contact-list { max-width: 760px; margin: 0 auto 32px; }
+  .contact-list li { margin-bottom: 10px; font-size: 15px; }
+  .contact-btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #1b4f9c;
+    color: #fff;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: #143b75; }
+  .btn.ghost { background: #fff; color: #1b4f9c; border: 1px solid #1b4f9c; }
+
+  /* 二维码 */
+  .qrcode-box { text-align: center; margin-top: 40px; }
+  .qrcode-box img { width: 180px; border-radius: 12px; }
+  .qrcode-box p { font-size: 14px; color: #888; margin-top: 8px; }
+
+  /* 复制成功的提示 */
+  .toast {
+    position: fixed; left: 50%; bottom: 40px;
+    transform: translateX(-50%);
+    background: #333; color: #fff;
+    padding: 10px 22px; border-radius: 20px;
+    font-size: 14px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== FAQ 问答区 ===== */
+  .faq { background: #1b4f9c; color: #fff; }
+  .faq h2 { color: #fff; }
+  .faq-list { max-width: 860px; margin: 0 auto; }
+  .faq-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 18px 0;
+  }
+  .faq-q {
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-q span { font-size: 20px; }
+  .faq-a {
+    display: none;          /* 默认收起 */
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    padding-top: 12px;
+  }
+  .faq-item.open .faq-a { display: block; } /* 展开时显示 */
+
+  /* ===== 页脚 ===== */
+  footer {
+    text-align: center; padding: 24px; font-size: 13px; color: #999;
+  }
+
+  /* ===== 手机端适配（选做，但顺手写了） ===== */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 40px; }
+    .card,
+    .card:nth-child(even) { flex-direction: column; }  /* 手机上一律上下排 */
+    .about-box { flex-direction: column; }
+    .navbar ul { gap: 10px; }
+    .navbar a { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部固定导航栏 ===== -->
+<nav class="navbar">
+  <div class="logo">Geek</div>
+  <ul>
+    <li><a href=" ">首页</a ></li>
+    <li><a href="#directions">方向</a ></li>
+    <li><a href="#about">关于我们</a ></li>
+    <li><a href="#contact">联系我们</a ></li>
+    <li><a href="#faq">常见问题</a ></li>
+    <!-- 外部链接：加入新思路 -->
+    <li><a href="https://campus.new-thread.com/" target="_blank">加入新思路</a ></li>
+  </ul>
+</nav>
+
+<!-- ===== 首页大图 ===== -->
+<header class="hero" id="home">
+  <h1>Geek</h1>
+  <p>极客组 · 2023 招新</p >
+</header>
+
+<!-- ===== 方向介绍（图文左右交替） ===== -->
+<section class="section" id="directions">
+  <h2>我们做什么</h2>
+
+  <!-- 第 1 张：程序员 -->
+  <div class="card">
+    <div class="pic">< img src="images/Geek_Programmer.png" alt="开发程序猿"></div>
+    <div class="txt">
+      <h3>开发程序猿</h3>
+      <p class="slogan">“Stay Hungry, Stay Foolish”</p >
+      <p>前端：前端开发是创建 Web 或 app 视觉界面呈现给用户的过程，通过 HTML、CSS 及 JavaScript 以及衍生出来的各种技术、框架、解决方案，实现互联网产品的用户界面交互。</p >
+      <p style="margin-top:10px;">后端：通常也称服务器端开发。不对用户显示，负责处理前端的请求，进行逻辑处理和数据交互。客户端：移动应用开发是为了小型、无线计算设备编写软件的流程和程序的集合，例如智能手机或平板电脑。</p >
+    </div>
+  </div>
+
+  <!-- 第 2 张：产品经理 -->
+  <div class="card">
+    <div class="pic">< img src="images/Geek_PM.png" alt="产品经理"></div>
+    <div class="txt">
+      <h3>产品经理</h3>
+      <p class="slogan">“好的软件的特征是，明明没用过，但总觉得用过似的。”</p >
+      <p>PM 是针对某一项或是某一类的产品进行规划和管理的人员。PM 需要拥有缜密的产品逻辑思维，研究用户心理，负责产品的整个生命周期。PM 参与产品的 UI 和交互设计，为设计和开发确定产品原型，能够将产品变得有个性，操作变得舒适简单、自由。PM 需要一定的文档能力和沟通能力，能够在团队合作的过程中跟各个角色进行有效沟通。</p >
+    </div>
+  </div>
+
+  <!-- 第 3 张：游戏开发 -->
+  <div class="card">
+    <div class="pic">< img src="images/Geek_Game.png" alt="游戏开发"></div>
+    <div class="txt">
+      <h3>游戏开发</h3>
+      <p class="slogan">“TECH OTAKUS SAVE THE WORLD”</p >
+      <p>对游戏开发的热爱和追求，使我们相聚于此。涉及计算机图形学的学习，我们使用物理模拟引擎 Unity 开发我们所追求的世界，一个故事，一个角色，在我们的世界里改变现实，创造新的可能，我们参与，我们改变，我们创造……</p >
+    </div>
+  </div>
+
+  <!-- 第 4 张：安全（原来是游戏美术，按要求替换成安全方向） -->
+  <div class="card">
+    <div class="pic">< img src="images/Geek_security.png" alt="安全"></div>
+    <div class="txt">
+      <h3>安全</h3>
+      <p class="slogan">“路漫漫其修远兮，非大毅力者不能”</p >
+      <p>我们主要学习 Web 安全和二进制安全。在 Web 安全中我们将学习和实践 Web 漏洞挖掘技术，也将探索和讨论 Web 安全实践的方法。在二进制安全中我们专注于分析和防御与计算机程序、系统相关的威胁，同时实践漏洞分析和修补。耐心和钻研缺一不可。</p >
+    </div>
+  </div>
+</section>
+
+<!-- ===== About Us ===== -->
+<section class="section" id="about">
+  <h2>About Us</h2>
+  <div class="about-box">
+    <div class="about-item">
+      <h4>技术例会</h4>
+      <p>每周我们会举行一次技术例会，用来汇报我们的学习内容，供成员之间交流学习。</p >
+    </div>
+    <div class="about-item">
+      <h4>多元化</h4>
+      <p>多元化是我们的特色。在这里，你可以拥有多种方向选择，前后端、安全、AI、产品/设计、游戏等。</p >
+    </div>
+    <div class="about-item">
+      <h4>30+ 小时</h4>
+      <p>耐心、毅力是我们必备的品质，每周我们会至少花 30 小时在实验室中，以保证技术的精进。</p >
+    </div>
+  </div>
+</section>
+
+<!-- ===== Contact Us ===== -->
+<section class="section contact" id="contact">
+  <h2>Contact Us</h2>
+
+  <!-- 招新要求 -->
+  <ul class="contact-list">
+    <li>· 热爱计算机，具有 geek 精神，喜欢 DIY，动手能力较强</li>
+    <li>· 有编程 / 算法 / 硬件基础为佳（有作品可附上）</li>
+    <li>· 有足够的空余时间，热爱思考，对事物有自己的见解</li>
+    <li>· 非新思路统招只有通过发送邮件自我介绍后，收到邮件回执后才会被允许进群。在读学生都可邮件到
+      <b>newthread_geek@outlook.com</b> 报名加入（信中需备注个人基本信息以及意向方向，此招新活动为长期招新）。</li>
+  </ul>
+
+  <!-- 三个按钮 -->
+  <div class="contact-btns">
+    <!-- 一键复制邮箱 -->
+    <button class="btn" onclick="copyEmail()">E-mail 一键复制</button>
+    <!-- 打开邮件客户端 -->
+    <a class="btn ghost" href="mailto:newthread_geek@outlook.com">发送邮件</a >
+    <!-- QQ / Github 没给链接，先占位 -->
+    <a class="btn ghost" href="#" onclick="alert('QQ 群链接待补充'); return false;">QQ-Group</a >
+    <a class="btn ghost" href="#" onclick="alert('Github 链接待补充'); return false;">Github</a >
+  </div>
+
+  <!-- 2023 招新二维码 -->
+  <div class="qrcode-box">
+    < img src="images/qrcode_1699620268564.jpg" alt="2023 Geek 招新群二维码">
+    <p>2023 Geek 招新群</p >
+  </div>
+</section>
+
+<!-- ===== FAQ 问答 ===== -->
+<section class="section faq" id="faq">
+  <h2>More Questions</h2>
+  <div class="faq-list">
+
+    <div class="faq-item">
+      <div class="faq-q">什么是 Geek（极客）？Geek 精神又是什么？<span>+</span></div>
+      <div class="faq-a">拥有好奇之心，改变之力，爱钻研，能折腾。</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">招新是安排在什么时间？<span>+</span></div>
+      <div class="faq-a">按照惯例，正式招新时间是在 9 月下旬～10 月上旬，不过今年会有一些改动，笔试地点一般在 9 号教学楼。如果想要了解我们，可以加入我们的 QQ 群，招新具体的安排 / 变动会在招新群通知。</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">我们有考核吗？考核流程是怎样的呀？<span>+</span></div>
+      <div class="faq-a">我们一共有一轮笔试和两轮面试，用来权衡技术、经验和学习能力。第一轮是一些视野性的题目，淘汰率并不高。第二轮单独面试，根据你的笔试提出技术相关的问题、兴趣爱好、个人看法。最后一轮群面，首先问及时间分配上的问题，其次也会向你提出各种奇怪的问题。这一轮中许多题目其实并不难，也无标准答案，重在考察同学们在压力下的逻辑思维。全部通过就可以成为预备成员啦。</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">考核是怎样的形式？<span>+</span></div>
+      <div class="faq-a">在考核期间每人会拥有一位“长者”带你入门，学习技术与知识，交流经验与想法。完成每周的新人任务后再进行一次考核筛选，之后就可以成为 Geek 组正式成员啦！在考核期必须满足每周 30 个小时在实验室哦，所以考核期也不可以懈怠哦！</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">进入 Geek 组之后都有什么福利呢？<span>+</span></div>
+      <div class="faq-a">一对一的新人指引，每一个成员都会有一个 mentor，带你初入门槛，与你一同成长。组内管理较宽松，在尊重其他人的前提下可以尽情发挥自己的个性。打破平淡，与同样疯狂的人把疯狂的 idea 实现，磨砺耐性、培养思维、成就梦想。Lab 设备 / 网络资源充足，闲暇之余也有组织活动。更有许多的故事等你来听～</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">进入团队会影响我的日常学习吗？<span>+</span></div>
+      <div class="faq-a">你要知道大学是一个可以自由安排自己学习生活的地方。如果你想在上课之余充实自己、激励自己，最好的方法就是和比自己更优秀的人在一起。团队不缺优秀的人，而我们也期待同样优秀的你，让我们一起前进！小组里也有不少保研、考研的前辈们，大部分都能找到一个平衡点，而且团队的经历对你日后读研、工作都大有裨益。</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">老师以及学长学姐们的期望是什么？<span>+</span></div>
+      <div class="faq-a">我们希望你有很强的自学能力，同时关注新事物、新技术，喜欢挑战，逻辑性强，善于和各种类型的人合作。“每个人都可以做自己想做的事情，每个人的方向不一样。如果你想做产品或有不错的 idea，那么就可以找志同道合的人一起合作。”</div>
+    </div>
+
+  </div>
+</section>
+
+<footer>© 2023 Geek 极客组 · 招新页面复刻练习</footer>
+
+<!-- 复制提示 -->
+<div class="toast" id="toast">邮箱已复制</div>
+
+<script>
+  // ===== 点击 FAQ 问题，展开/收起答案 =====
+  var faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function (item) {
+    item.querySelector('.faq-q').addEventListener('click', function () {
+      item.classList.toggle('open'); // 有 open 就展开，没有就收起
+    });
+  });
+
+  // ===== 一键复制邮箱 =====
+  function copyEmail() {
+    var email = 'newthread_geek@outlook.com';
+    // 用浏览器剪贴板接口复制
+    navigator.clipboard.writeText(email).then(function () {
+      showToast('邮箱已复制：' + email);
+    }).catch(function () {
+      showToast('复制失败，请手动复制：' + email);
+    });
+  }
+
+  // ===== 底部小提示 =====
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+</script>
+
+</body>
+</html>
